@@ -9,6 +9,7 @@
     "dev": "nest start --watch",
     "start": "node dist/main.js",
     "build": "nest build",
+    "openapi": "node dist/openapi.js openapi.json",
     "lint": "eslint src test prisma",
     "test": "jest",
     "test:e2e": "jest --config test/jest-e2e.json --runInBand"

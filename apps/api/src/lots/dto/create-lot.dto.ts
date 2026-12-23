@@ -3,14 +3,14 @@ import { Transform } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
 export class CreateLotDto {
-  @ApiProperty()
+  @ApiProperty({ example: 'Gros œuvre' })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'Le nom doit être un texte' })
   @IsNotEmpty({ message: 'Le nom est obligatoire' })
   @MaxLength(200, { message: 'Le nom ne peut pas dépasser 200 caractères' })
   nom!: string;
 
-  @ApiProperty({ minimum: 0, maximum: 1e12 })
+  @ApiProperty({ minimum: 0, maximum: 1e12, example: 1500000 })
   @IsNumber({}, { message: 'Le budget prévu doit être un nombre' })
   @Min(0, { message: 'Le budget prévu ne peut pas être négatif' })
   @Max(1e12, { message: 'Le budget prévu ne peut pas dépasser 1000000000000' })

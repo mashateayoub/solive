@@ -17,7 +17,7 @@ export class CreateUserDto {
   @MaxLength(100, { message: 'Le nom ne peut pas dépasser 100 caractères' })
   nom!: string;
 
-  @ApiProperty({ minLength: 8, description: '72 octets au maximum (limite de bcrypt)' })
+  @ApiProperty({ minLength: 8, example: 'MotDePasse1!', description: '72 octets au maximum (limite de bcrypt)' })
   @IsString({ message: 'Le mot de passe doit être une chaîne de caractères' })
   @MinLength(8, { message: 'Le mot de passe doit contenir au moins 8 caractères' })
   @IsByteLength(0, 72, { message: 'Le mot de passe est trop long (72 octets au maximum)' })

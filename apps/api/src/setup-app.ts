@@ -1,6 +1,6 @@
 import { BadRequestException, INestApplication, ValidationError, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { json, NextFunction, Request, Response } from 'express';
 import { logUnhandledRequests } from './common/interceptors';
 import { SafeStringsPipe } from './common/pipes';
@@ -16,14 +16,14 @@ function validationError(errors: ValidationError[]): BadRequestException {
   );
 }
 
-function setupSwagger(app: INestApplication): void {
+export function buildDocument(app: INestApplication): OpenAPIObject {
   const options = new DocumentBuilder()
     .setTitle('Solive API')
     .setDescription('Suivi de chantiers, lots, rapports journaliers et non-conformités')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, options));
+  return SwaggerModule.createDocument(app, options);
 }
 
 /** Same parser as Nest's default, with the syntax error message in French. */
@@ -59,6 +59,6 @@ export function setupApp(app: INestApplication): void {
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
   });
-  setupSwagger(app);
+  SwaggerModule.setup('api/docs', app, () => buildDocument(app));
   app.enableShutdownHooks();
 }

@@ -1,11 +1,75 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
-    "db:generate": { "cache": false },
-    "build": { "dependsOn": ["^build", "db:generate"], "outputs": ["dist/**"] },
-    "lint": { "dependsOn": ["^build", "db:generate"] },
-    "test": { "dependsOn": ["^build", "db:generate"] },
-    "test:e2e": { "dependsOn": ["^build", "db:generate"], "cache": false, "env": ["DATABASE_URL_TEST"] },
-    "dev": { "dependsOn": ["^build", "db:generate"], "cache": false, "persistent": true }
+    "db:generate": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "lint": {
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ]
+    },
+    "test:e2e": {
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ],
+      "cache": false,
+      "env": [
+        "DATABASE_URL_TEST"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "openapi": {
+      "dependsOn": [
+        "build"
+      ],
+      "outputs": [
+        "openapi.json"
+      ]
+    },
+    "docs#build": {
+      "dependsOn": [
+        "api#openapi"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "docs#lint": {
+      "dependsOn": [
+        "api#openapi"
+      ]
+    },
+    "docs#dev": {
+      "dependsOn": [
+        "api#openapi"
+      ],
+      "cache": false,
+      "persistent": true
+    }
   }
 }

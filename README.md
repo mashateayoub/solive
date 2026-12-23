@@ -3,6 +3,7 @@
 Monorepo Turborepo (npm workspaces) :
 
 - `apps/api` : API REST NestJS, Prisma, PostgreSQL.
+- `apps/docs` : portail de documentation pour le front (Scalar, lecture seule), sur http://localhost:3002.
 - `packages/shared` : contrats TypeScript (rôles, statuts, entités, `ApiResponse<T>`, `PaginatedResponse<T>`).
 
 ## Démarrage depuis un clone neuf
@@ -34,6 +35,10 @@ Version compilée : `npm run build`, puis `npm run start -w api`.
 | `FRONTEND_URL` | Origine autorisée par CORS (`http://localhost:3000` par défaut) |
 | `PORT` | Port de l'API (`3001` par défaut) |
 | `LOGIN_RATE_LIMIT` | Tentatives de connexion par minute et par IP (`10` par défaut) |
+
+## Portail de documentation
+
+`npm run dev` le lance avec l'API ; `npm run build` produit des fichiers statiques dans `apps/docs/dist`. Il lit `apps/api/openapi.json`, généré au build (non versionné) : après un changement d'API, relancer `npm run dev`. Les guides sont dans `apps/docs/guides`.
 
 ## Vérifications
 

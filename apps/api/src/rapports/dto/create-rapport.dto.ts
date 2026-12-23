@@ -42,7 +42,7 @@ export class CreateRapportDto {
   @Max(100, { message: "L'avancement doit être compris entre 0 et 100" })
   avancement!: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: 'Coulage de la dalle' })
   @ValidateIf((_, value) => value !== undefined)
   @IsString({ message: 'Le commentaire doit être un texte' })
   @MaxLength(5000, { message: 'Le commentaire ne peut pas dépasser 5000 caractères' })

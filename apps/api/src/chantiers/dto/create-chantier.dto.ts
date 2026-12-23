@@ -21,14 +21,14 @@ const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
 export class CreateChantierDto {
-  @ApiProperty()
+  @ApiProperty({ example: 'Résidence Les Oliviers' })
   @Transform(trim)
   @IsString({ message: 'Le nom doit être un texte' })
   @IsNotEmpty({ message: 'Le nom est obligatoire' })
   @MaxLength(200, { message: 'Le nom ne peut pas dépasser 200 caractères' })
   nom!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Casablanca' })
   @Transform(trim)
   @IsString({ message: 'La ville doit être un texte' })
   @IsNotEmpty({ message: 'La ville est obligatoire' })
@@ -52,7 +52,7 @@ export class CreateChantierDto {
   @IsDateInRange()
   dateFinPrevue!: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', example: '3f2b8c1e-9d4a-4f6b-8a2c-1e5d7f9b0a3c' })
   @ValidateIf((_, value) => value !== undefined)
   @IsUUID(undefined, { message: 'chefId doit être un UUID' })
   chefId?: string;
