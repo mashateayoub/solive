@@ -1,0 +1,25 @@
+{
+  "name": "solive",
+  "private": true,
+  "packageManager": "npm@10.8.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "db:up": "docker compose up -d --wait",
+    "db:push": "npm run db:push -w api",
+    "db:seed": "npm run db:seed -w api"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  }
+}
