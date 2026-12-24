@@ -30,19 +30,19 @@ export class CreateRapportDto {
   @MaxLength(100, { message: 'La météo ne peut pas dépasser 100 caractères' })
   meteo!: string;
 
-  @ApiProperty({ example: 12, minimum: 0 })
+  @ApiProperty({ type: 'integer', example: 12, minimum: 0, maximum: 100000 })
   @IsInt({ message: "L'effectif doit être un entier" })
   @Min(0, { message: "L'effectif ne peut pas être négatif" })
   @Max(100000, { message: "L'effectif ne peut pas dépasser 100000" })
   effectif!: number;
 
-  @ApiProperty({ example: 40, minimum: 0, maximum: 100 })
+  @ApiProperty({ type: 'integer', example: 40, minimum: 0, maximum: 100 })
   @IsInt({ message: "L'avancement doit être un entier" })
   @Min(0, { message: "L'avancement doit être compris entre 0 et 100" })
   @Max(100, { message: "L'avancement doit être compris entre 0 et 100" })
   avancement!: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: 'Coulage de la dalle' })
   @ValidateIf((_, value) => value !== undefined)
   @IsString({ message: 'Le commentaire doit être un texte' })
   @MaxLength(5000, { message: 'Le commentaire ne peut pas dépasser 5000 caractères' })

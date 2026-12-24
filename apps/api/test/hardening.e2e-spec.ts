@@ -52,6 +52,13 @@ describe('hardening', () => {
     expect(messages(await get('/nope').expect(404))).toBe('Route introuvable');
     const large = await post('/chantiers', { nom: 'x'.repeat(200_000) }).expect(413);
     expect(messages(large)).toBe('Corps de requête trop volumineux');
+    const charset = await ctx
+      .http()
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json; charset=latin9')
+      .send('{}')
+      .expect(415);
+    expect(messages(charset)).toBe('Format ou encodage du corps non pris en charge');
     const failure = jest
       .spyOn(ctx.prisma.chantier, 'findUnique')
       .mockRejectedValueOnce(new Error('boom'));

@@ -9,7 +9,7 @@ export class LoginDto {
   @IsEmail({}, { message: 'Adresse e-mail invalide' })
   email!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Solive2026!' })
   @IsString({ message: 'Le mot de passe doit être une chaîne de caractères' })
   @IsNotEmpty({ message: 'Le mot de passe est obligatoire' })
   password!: string;

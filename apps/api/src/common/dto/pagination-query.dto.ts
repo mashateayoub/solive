@@ -8,7 +8,7 @@ const PAGE_MESSAGE = `page doit être un entier compris entre 1 et ${MAX_PAGE}`;
 const LIMIT_MESSAGE = 'limit doit être un entier compris entre 1 et 100';
 
 export class PaginationQueryDto {
-  @ApiPropertyOptional({ minimum: 1, maximum: MAX_PAGE, default: 1 })
+  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: MAX_PAGE, default: 1 })
   @ValidateIf((_, value) => value !== undefined)
   @Type(() => Number)
   @IsInt({ message: PAGE_MESSAGE })
@@ -16,7 +16,7 @@ export class PaginationQueryDto {
   @Max(MAX_PAGE, { message: PAGE_MESSAGE })
   page: number = 1;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 20 })
+  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 100, default: 20 })
   @ValidateIf((_, value) => value !== undefined)
   @Type(() => Number)
   @IsInt({ message: LIMIT_MESSAGE })
