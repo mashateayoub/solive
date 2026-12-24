@@ -6,10 +6,13 @@ interface Schema {
   format?: string;
   nullable?: boolean;
   pattern?: string;
+  minimum?: number;
+  maximum?: number;
   properties?: Record<string, Schema>;
   items?: Schema;
 }
 interface Operation {
+  parameters?: { name: string; in: string; schema: Schema }[];
   requestBody?: { content: { 'application/json': { schema: Schema } } };
   responses: Record<string, { description?: string; content?: { 'application/json': { schema: Schema } } }>;
 }
@@ -107,6 +110,28 @@ describe('OpenAPI contract', () => {
       expect(pattern.test('2027-01-15')).toBe(true);
       expect(pattern.test('2027-01-15T09:00:00Z')).toBe(true);
       expect(pattern.test('2027-01-15T09:00:00')).toBe(false);
+    }
+  });
+
+  it('declares whole numbers as integers, with their bounds', () => {
+    const operation = (key: string) => operations().find((o) => o.key === key)?.operation as Operation;
+    const field = (key: string, name: string): Schema => {
+      const body = operation(key).requestBody?.content['application/json'].schema as Schema;
+      return resolve(body).properties?.[name] as Schema;
+    };
+    const percent = { type: 'integer', minimum: 0, maximum: 100 };
+    expect(field('post /api/chantiers/{id}/lots', 'avancement')).toMatchObject(percent);
+    expect(field('patch /api/lots/{id}', 'avancement')).toMatchObject(percent);
+    expect(field('post /api/chantiers/{id}/rapports', 'avancement')).toMatchObject(percent);
+    expect(field('post /api/chantiers/{id}/rapports', 'effectif')).toMatchObject({
+      type: 'integer',
+      minimum: 0,
+      maximum: 100000,
+    });
+    for (const { operation: { parameters } } of operations()) {
+      for (const parameter of parameters ?? []) {
+        if (['page', 'limit'].includes(parameter.name)) expect(parameter.schema.type).toBe('integer');
+      }
     }
   });
 
