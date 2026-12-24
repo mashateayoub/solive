@@ -2,10 +2,12 @@ import { Context, createContext, data } from './context';
 
 interface Schema {
   $ref?: string;
+  type?: string;
   properties?: Record<string, Schema>;
   items?: Schema;
 }
 interface Operation {
+  requestBody?: { content: { 'application/json': { schema: Schema } } };
   responses: Record<string, { description?: string; content?: { 'application/json': { schema: Schema } } }>;
 }
 interface Spec {
@@ -16,28 +18,28 @@ interface Spec {
 /** Every operation with the statuses it can answer (500 aside). */
 const EXPECTED: Record<string, number[]> = {
   'get /api/health': [200],
-  'post /api/auth/login': [200, 400, 401, 429],
+  'post /api/auth/login': [200, 400, 401, 413, 415, 429],
   'get /api/auth/me': [200, 401],
   'get /api/users': [200, 400, 401, 403],
-  'post /api/users': [201, 400, 401, 403, 409],
+  'post /api/users': [201, 400, 401, 403, 409, 413, 415],
   'get /api/users/{id}': [200, 400, 401, 403, 404],
-  'patch /api/users/{id}': [200, 400, 401, 403, 404, 409],
+  'patch /api/users/{id}': [200, 400, 401, 403, 404, 409, 413, 415],
   'delete /api/users/{id}': [200, 400, 401, 403, 404, 409],
   'get /api/chantiers': [200, 400, 401],
-  'post /api/chantiers': [201, 400, 401, 403],
+  'post /api/chantiers': [201, 400, 401, 403, 413, 415],
   'get /api/chantiers/{id}': [200, 400, 401, 403, 404],
-  'patch /api/chantiers/{id}': [200, 400, 401, 403, 404],
+  'patch /api/chantiers/{id}': [200, 400, 401, 403, 404, 413, 415],
   'delete /api/chantiers/{id}': [204, 400, 401, 403, 404],
   'get /api/chantiers/{id}/lots': [200, 400, 401, 403, 404],
-  'post /api/chantiers/{id}/lots': [201, 400, 401, 403, 404],
-  'patch /api/lots/{id}': [200, 400, 401, 403, 404],
+  'post /api/chantiers/{id}/lots': [201, 400, 401, 403, 404, 413, 415],
+  'patch /api/lots/{id}': [200, 400, 401, 403, 404, 413, 415],
   'delete /api/lots/{id}': [204, 400, 401, 403, 404],
   'get /api/chantiers/{id}/rapports': [200, 400, 401, 403, 404],
-  'post /api/chantiers/{id}/rapports': [201, 400, 401, 403, 404, 409],
+  'post /api/chantiers/{id}/rapports': [201, 400, 401, 403, 404, 409, 413, 415],
   'get /api/chantiers/{id}/incidents': [200, 400, 401, 403, 404],
-  'post /api/chantiers/{id}/incidents': [201, 400, 401, 403, 404],
+  'post /api/chantiers/{id}/incidents': [201, 400, 401, 403, 404, 413, 415],
   'patch /api/incidents/{id}/en-correction': [200, 400, 401, 403, 404, 409],
-  'patch /api/incidents/{id}/cloturer': [200, 400, 401, 403, 404, 409],
+  'patch /api/incidents/{id}/cloturer': [200, 400, 401, 403, 404, 409, 413, 415],
 };
 
 describe('OpenAPI contract', () => {
@@ -71,6 +73,15 @@ describe('OpenAPI contract', () => {
         const schema = response.content?.['application/json'].schema;
         expect([key, status, schema !== undefined]).toEqual([key, status, status !== '204']);
         if (Number(status) >= 400) expect(response.description).toBeTruthy();
+      }
+    }
+  });
+
+  it('gives every request field a scalar type', () => {
+    for (const { key, operation } of operations()) {
+      const body = operation.requestBody?.content['application/json'].schema;
+      for (const [field, schema] of Object.entries(body ? (resolve(body).properties ?? {}) : {})) {
+        expect([key, field, schema.type]).not.toEqual([key, field, 'object']);
       }
     }
   });

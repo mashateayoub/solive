@@ -14,5 +14,6 @@
 | 404 | Ressource introuvable | Revenir à la liste |
 | 409 | Conflit avec l'état actuel | Afficher le message et recharger la ressource |
 | 413 | Corps trop volumineux | Réduire la saisie |
+| 415 | Format ou encodage du corps non pris en charge | Envoyer du JSON en UTF-8 |
 | 429 | Trop de tentatives de connexion | Patienter une minute |
 | 500 | Erreur inattendue du serveur | Proposer de réessayer |

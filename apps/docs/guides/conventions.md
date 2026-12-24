@@ -26,6 +26,8 @@ Les listes acceptent `page` (défaut 1) et `limit` (défaut 20, 100 au maximum) 
 
 - Identifiants : UUID.
 - Dates envoyées : `AAAA-MM-JJ` ou date-heure ISO 8601, entre 1900 et 2100.
+  - Chantiers (`dateDebut`, `dateFinPrevue`) : une date-heure doit préciser son fuseau (`2027-01-15T09:00:00Z` ou `+01:00`).
+  - Rapports (`date`) : le fuseau est facultatif. Envoyez-le quand même, sinon l'heure est lue dans le fuseau du serveur.
 - Dates reçues : ISO 8601 en UTC.
 - Un champ inconnu dans le corps est refusé (400). Dans un PATCH, n'envoyez que les champs à modifier.
 

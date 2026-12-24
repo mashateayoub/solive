@@ -1,5 +1,11 @@
 import { applyDecorators, HttpStatus, Type } from '@nestjs/common';
-import { ApiExtraModels, ApiProperty, ApiResponse, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiExtraModels,
+  ApiProperty,
+  ApiResponse,
+  getSchemaPath,
+  OpenAPIObject,
+} from '@nestjs/swagger';
 
 export class ErrorResponse {
   @ApiProperty({ example: 400 })
@@ -68,3 +74,22 @@ export const BAD_PAGE = 'Paramètre de requête invalide';
 export const BAD_BODY = 'Corps invalide ou champ inconnu';
 export const SITE_ACCESS = 'Chef de chantier non affecté à ce chantier';
 export const SITE_NOT_FOUND = 'Chantier introuvable';
+
+const BODY_PARSER_ERRORS = {
+  413: 'Corps de requête trop volumineux',
+  415: 'Format ou encodage du corps non pris en charge',
+};
+
+/** The body parser can refuse any request that carries a body, before the route runs. */
+export function addBodyParserErrors(document: OpenAPIObject): OpenAPIObject {
+  const schema = { $ref: getSchemaPath(ErrorResponse) };
+  for (const path of Object.values(document.paths)) {
+    for (const operation of [path.post, path.patch]) {
+      if (!operation?.requestBody) continue;
+      for (const [status, description] of Object.entries(BODY_PARSER_ERRORS)) {
+        operation.responses[status] = { description, content: { 'application/json': { schema } } };
+      }
+    }
+  }
+  return document;
+}

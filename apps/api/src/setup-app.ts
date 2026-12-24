@@ -4,6 +4,7 @@ import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { json, NextFunction, Request, Response } from 'express';
 import { logUnhandledRequests } from './common/interceptors';
 import { SafeStringsPipe } from './common/pipes';
+import { addBodyParserErrors } from './common/swagger';
 
 /** Same body as Nest's default, with the unknown-field message in French. */
 function validationError(errors: ValidationError[]): BadRequestException {
@@ -23,7 +24,7 @@ export function buildDocument(app: INestApplication): OpenAPIObject {
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  return SwaggerModule.createDocument(app, options);
+  return addBodyParserErrors(SwaggerModule.createDocument(app, options));
 }
 
 /** Same parser as Nest's default, with the syntax error message in French. */
