@@ -3,6 +3,9 @@ import { Context, createContext, data } from './context';
 interface Schema {
   $ref?: string;
   type?: string;
+  format?: string;
+  nullable?: boolean;
+  pattern?: string;
   properties?: Record<string, Schema>;
   items?: Schema;
 }
@@ -14,6 +17,8 @@ interface Spec {
   paths: Record<string, Record<string, Operation>>;
   components: { schemas: Record<string, Schema> };
 }
+
+const SCALARS = ['string', 'number', 'integer', 'boolean'];
 
 /** Every operation with the statuses it can answer (500 aside). */
 const EXPECTED: Record<string, number[]> = {
@@ -81,8 +86,27 @@ describe('OpenAPI contract', () => {
     for (const { key, operation } of operations()) {
       const body = operation.requestBody?.content['application/json'].schema;
       for (const [field, schema] of Object.entries(body ? (resolve(body).properties ?? {}) : {})) {
-        expect([key, field, schema.type]).not.toEqual([key, field, 'object']);
+        expect([key, field, SCALARS.includes(schema.type ?? '')]).toEqual([key, field, true]);
       }
+    }
+  });
+
+  it('describes chefId and site dates as the API accepts them', () => {
+    const body = (key: string): Record<string, Schema> => {
+      const operation = operations().find((o) => o.key === key)?.operation as Operation;
+      const schema = operation.requestBody?.content['application/json'].schema as Schema;
+      return resolve(schema).properties ?? {};
+    };
+    const patch = body('patch /api/chantiers/{id}');
+    expect(patch.chefId).toMatchObject({ type: 'string', format: 'uuid', nullable: true });
+
+    for (const field of ['dateDebut', 'dateFinPrevue']) {
+      const date = body('post /api/chantiers')[field];
+      expect(date.format).toBeUndefined();
+      const pattern = new RegExp(date.pattern as string);
+      expect(pattern.test('2027-01-15')).toBe(true);
+      expect(pattern.test('2027-01-15T09:00:00Z')).toBe(true);
+      expect(pattern.test('2027-01-15T09:00:00')).toBe(false);
     }
   });
 

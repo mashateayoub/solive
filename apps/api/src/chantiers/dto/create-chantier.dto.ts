@@ -16,6 +16,7 @@ import { IsDateInRange } from '../../common/validators';
 /** Full date, or date-time with an explicit time zone (no week or ordinal forms). */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/;
 const DATE_MESSAGE = '$property doit être une date ISO 8601 valide';
+const DATE_HINT = 'AAAA-MM-JJ, ou date-heure ISO 8601 avec fuseau horaire';
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -40,13 +41,13 @@ export class CreateChantierDto {
   @IsEnum(StatutChantier, { message: 'Statut de chantier invalide' })
   statut?: StatutChantier;
 
-  @ApiProperty({ format: 'date', example: '2027-01-15' })
+  @ApiProperty({ pattern: ISO_DATE.source, description: DATE_HINT, example: '2027-01-15' })
   @IsDateString({ strict: true }, { message: DATE_MESSAGE })
   @Matches(ISO_DATE, { message: DATE_MESSAGE })
   @IsDateInRange()
   dateDebut!: string;
 
-  @ApiProperty({ format: 'date', example: '2027-09-30' })
+  @ApiProperty({ pattern: ISO_DATE.source, description: DATE_HINT, example: '2027-09-30' })
   @IsDateString({ strict: true }, { message: DATE_MESSAGE })
   @Matches(ISO_DATE, { message: DATE_MESSAGE })
   @IsDateInRange()

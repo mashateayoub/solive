@@ -8,7 +8,7 @@ Monorepo Turborepo (npm workspaces) :
 
 ## Démarrage depuis un clone neuf
 
-Prérequis : Node 20.12 ou plus, npm 10, Docker avec Compose.
+Prérequis : Node 20.19 ou plus (ou 22.12 ou plus), npm 10, Docker avec Compose.
 
 ```bash
 cp apps/api/.env.example apps/api/.env   # puis changer JWT_SECRET
